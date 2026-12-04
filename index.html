@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e9edf3">
+<title>Soft Lock | Armstrong Concept</title>
+<style>
+:root{color-scheme:light;font:16px/1.5 system-ui,sans-serif;background:#e9edf3;color:#19283b;--surface:#e9edf3;--raised:10px 12px 22px #b6c1d099,-10px -10px 22px #fff;--inset:5px 5px 10px #c3cbd8,-5px -5px 10px #fff;--spring:cubic-bezier(.21,.76,.31,1.2)}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;padding:clamp(14px,5vw,70px);display:grid;place-items:center;background:radial-gradient(ellipse at 18% 0%,#f5f6fa,#e9edf3 63%,#dfe7f0)}
+main{width:min(100%,1000px);padding:clamp(18px,4vw,44px);border:1px solid #fff;border-radius:clamp(22px,5vw,43px);background:#e9edf3;box-shadow:26px 30px 58px #b7c4daaa,-15px -17px 45px #ffffffc9}
+header{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:0 0 24px;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#465971}.brand{display:flex;align-items:center;gap:8px}.mark{width:24px;height:24px;display:grid;place-items:center;border-radius:8px;background:#253a52;color:#fff;font-size:14px;letter-spacing:0}
+.layout{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(23px,5vw,62px);align-items:center}
+.visual{position:relative;display:grid;place-items:center;min-height:320px;isolation:isolate;border-radius:28px;background:radial-gradient(ellipse at 47% 42%,#f4f7fb,#e7edf4 61%,#dfe6ef);box-shadow:inset 3px 4px 14px #bdc7d381,inset -6px -6px 16px #ffffffdb;overflow:hidden}
+.visual::before{content:"";position:absolute;inset:18px;border:1px solid #fff9;border-radius:20px;pointer-events:none}
+.lock{position:relative;width:152px;height:170px;filter:drop-shadow(11px 13px 12px #77879e64);transition:transform .52s var(--spring),opacity .42s;transform-origin:50% 69%}
+.shackle{position:absolute;top:3px;left:32px;width:90px;height:102px;border:19px solid #d3dce7;border-bottom:0;border-radius:49px 49px 0 0;box-shadow:inset 5px 6px 7px #9facbf88,0 -1px 1px #fff;transform-origin:left bottom;transition:transform .46s var(--spring)}
+.body{position:absolute;inset:70px 0 0;background:linear-gradient(145deg,#fcfdff,#e7eef5 32%,#d6dfea 76%,#b7c4d4);border-radius:25px;border:1px solid #faffff;box-shadow:inset 3px 5px 9px #fff,inset -3px -5px 11px #a6b3c7b0;display:grid;place-items:center}
+.keyhole{width:29px;height:37px;border-radius:13px;background:#28384c;box-shadow:inset 3px 4px 7px #101c2b,1px 2px 1px #fff;clip-path:path('M14.5 0 C24 0 29 10 24 17 L20 22 L23 37 H6 L9 22 L5 17 C0 10 5 0 14.5 0 Z');scale:.8}
+.check{position:absolute;width:130px;height:130px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#fff,#dcebe7);box-shadow:11px 15px 25px #9eaeb88c,inset 4px 4px 10px #fff,inset -4px -4px 10px #aecfc18a;opacity:0;transform:scale(.45) rotate(-20deg);transition:transform .55s var(--spring),opacity .26s}
+.check::after{content:"";width:47px;height:25px;border-left:7px solid #287c61;border-bottom:7px solid #287c61;border-radius:3px;transform:translateY(-5px) rotate(-45deg) scale(.45);transition:transform .45s var(--spring) .18s}
+.visual[data-state=checking] .lock{animation:charge .62s ease both}
+.visual[data-state=verified] .shackle{transform:translateY(-17px) rotate(-14deg)}
+.visual[data-state=verified] .lock{transform:translateY(-10px) scale(.62);opacity:0;transition-delay:.18s}
+.visual[data-state=verified] .check{transform:none;opacity:1;transition-delay:.29s}
+.visual[data-state=verified] .check::after{transform:translateY(-5px) rotate(-45deg)}
+@keyframes charge{0%,100%{transform:scale(1)}42%{transform:scale(.93,1.04)}70%{transform:scale(1.03,.99)}}
+h1{font-size:clamp(31px,5vw,57px);letter-spacing:-.065em;line-height:.99;margin:0 0 13px}p{margin:0 0 20px;color:#4a5c72}
+label{font-size:13px;font-weight:750;display:block;margin-bottom:8px}
+.field{position:relative}.digits{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(5px,1vw,12px)}
+.cell{display:grid;place-items:center;height:clamp(45px,6vw,60px);border-radius:12px;border:1px solid #eff4fb;box-shadow:var(--inset);color:#213750;font-size:clamp(19px,3vw,28px);font-weight:750;transition:box-shadow .24s,background .24s}.cell:empty::after{content:"";width:7px;height:7px;border-radius:50%;background:#a5b2c4}.cell.active{outline:2px solid #7189ab;outline-offset:1px}.cell span{animation:digit .22s var(--spring) both}@keyframes digit{from{opacity:0;transform:translateY(8px) scale(.7)}to{opacity:1;transform:none}}
+.field input{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;cursor:text}
+.actions{display:flex;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+button{font:700 14px system-ui;cursor:pointer;border-radius:11px;padding:12px 17px;border:1px solid transparent}.verify{background:#263c55;color:#fff;box-shadow:5px 7px 12px #aab8cb}.verify:hover{background:#334f70}.verify:disabled{opacity:.65;cursor:default}.replay{background:#edf1f6;color:#304961;border-color:#fff;box-shadow:5px 6px 11px #bdc8d6}.replay:hover{background:#fff}button:focus-visible{outline:2px solid #456693;outline-offset:3px}#status{margin:12px 0 0;min-height:24px;font-size:13px;color:#405975}.error .digits{animation:shake .32s ease both}@keyframes shake{25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+@media(max-width:680px){.layout{grid-template-columns:1fr}.visual{min-height:195px}.lock{scale:.73}.check{scale:.8}header{margin-bottom:15px}main{max-width:470px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;transition-delay:0ms!important}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="brand"><span class="mark" aria-hidden="true">A</span> Armstrong Concept</span><span>Soft Lock</span></header>
+<div class="layout">
+<div class="visual" data-state="locked" aria-hidden="true"><div class="lock"><div class="shackle"></div><div class="body"><div class="keyhole"></div></div></div><div class="check"></div></div>
+<form novalidate>
+<h1>Verify your<br>identity</h1>
+<p>Use the sample code <strong>482 716</strong> to try the animation.</p>
+<label for="code">Six-digit demo code</label>
+<div class="field"><div class="digits" aria-hidden="true"><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div></div><input id="code" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="status"></div>
+<div class="actions"><button class="verify" type="submit">Verify code</button><button class="replay" type="button">▶ Replay demo</button></div>
+<p id="status" role="status"></p>
+</form>
+</div>
+</main>
+<script>
+const sample = '482716';
+const form = document.querySelector('form');
+const input = document.querySelector('#code');
+const cells = [...document.querySelectorAll('.cell')];
+const visual = document.querySelector('.visual');
+const verify = document.querySelector('.verify');
+const replay = document.querySelector('.replay');
+const status = document.querySelector('#status');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let timers = [];
+let replaying = false;
+
+function paint() {
+  cells.forEach((cell, index) => {
+    const digit = input.value[index] ?? '';
+    if (cell.textContent !== digit) {
+      cell.replaceChildren();
+      if (digit) {
+        const span = document.createElement('span');
+        span.textContent = digit;
+        cell.append(span);
+      }
+    }
+    const cursor = Math.min(5, input.selectionStart);
+    cell.classList.toggle('active', document.activeElement === input && index === cursor);
+  });
+}
+
+function clearTimers() {
+  timers.forEach(clearTimeout);
+  timers = [];
+  replaying = false;
+  replay.textContent = '▶ Replay demo';
+}
+
+function locked() {
+  clearTimers();
+  input.removeAttribute('aria-invalid');
+  form.classList.remove('error');
+  verify.disabled = false;
+  verify.textContent = 'Verify code';
+  visual.dataset.state = 'locked';
+  status.textContent = '';
+}
+
+function submit() {
+  if (verify.disabled) return;
+  form.classList.remove('error');
+  if (input.value !== sample) {
+    requestAnimationFrame(()=>form.classList.add('error'));
+    input.setAttribute('aria-invalid','true');
+    status.textContent = input.value.length < 6 ? 'Enter all six digits.' : 'That code didn’t match. Try 482716.';
+    input.focus();
+    return;
+  }
+  input.removeAttribute('aria-invalid');
+  verify.disabled = true;
+  verify.textContent = 'Verifying…';
+  status.textContent = 'Checking code…';
+  visual.dataset.state = 'checking';
+  timers.push(setTimeout(()=>{
+    clearTimers();
+    visual.dataset.state = 'verified';
+    verify.textContent = 'Verified';
+    status.textContent = 'Demo code verified.';
+  },reducedMotion.matches ? 20 : 650));
+}
+
+input.addEventListener('input',()=>{
+  locked();
+  const caret = input.value.slice(0,input.selectionStart).replace(/\D/g,'').length;
+  input.value = input.value.replace(/\D/g,'').slice(0,6);
+  input.setSelectionRange(caret,caret);
+  paint();
+});
+for (const event of ['focus','blur','click','keyup','select']) input.addEventListener(event,paint);
+form.addEventListener('submit',event=>{event.preventDefault();submit();});
+replay.addEventListener('click',()=>{
+  if (replaying) { locked(); return; }
+  locked();
+  input.value = '';
+  paint();
+  replaying = true;
+  replay.textContent = '■ Stop demo';
+  const step = reducedMotion.matches ? 25 : 220;
+  timers = [...sample].map((_, index)=>setTimeout(()=>{
+    input.value = sample.slice(0,index+1);
+    paint();
+  },430+step*index));
+  timers.push(setTimeout(submit,510+step*sample.length));
+});
+</script>
+</body>
+</html>
